@@ -2,6 +2,7 @@
   'use strict';
   const Core = window.GomokuCore;
   const API_BASE = location.hostname.endsWith('github.io') ? 'https://yijian-gomoku.hancyrust.workers.dev' : '';
+  const apiUrl = (p) => (API_BASE ? `${API_BASE}/${p.replace(/^\//, '')}` : p);
   const $ = (id) => document.getElementById(id);
 
   const app = {
@@ -100,7 +101,7 @@
   }
 
   async function api(url, options = {}) {
-    const res = await fetch(API_BASE + url, {
+    const res = await fetch(apiUrl(url), {
       ...options,
       headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     });
@@ -342,7 +343,7 @@
       while (app.mode === 'online' && app.token && gen === app.pollGen) {
         try {
           const since = app.state && typeof app.state.version === 'number' ? app.state.version : -1;
-          const res = await fetch(`${API_BASE}/api/rooms/${app.code}/poll?token=${encodeURIComponent(app.token)}&since=${since}`);
+          const res = await fetch(apiUrl(`api/rooms/${app.code}/poll?token=${encodeURIComponent(app.token)}&since=${since}`));
           if (gen !== app.pollGen) break;
           if (res.status === 401 || res.status === 404) {
             app.connected = false;
